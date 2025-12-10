@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ecosistema Automatizado V3.1</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-dark: #0f111a;
+            --bg-panel: #161b2c;
+            --line-color: #2d3748;
+            
+            /* Colores Tech Stack */
+            --meta-blue: #1877f2;
+            --make-purple: #6f42c1;
+            --bitrix-cyan: #00aeef;
+            
+            /* Agentes */
+            --ora-purple: #a855f7;
+            --chat-cyan: #06b6d4;
+            --wazzup-pink: #ec4899;
+            
+            /* Etapas */
+            --open-green: #10b981;
+            --final-gold: #f59e0b;
+            
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 40px 20px;
+            background-image: radial-gradient(circle at 50% 10%, #1e293b 0%, transparent 80%);
+        }
+
+        .pipeline-container {
+            width: 100%;
+            max-width: 1300px;
+            position: relative;
+        }
+
+        /* --- HEADER --- */
+        .header-title {
+            text-align: center; margin-bottom: 30px;
+        }
+        .header-title h1 {
+            font-size: 2.2rem; font-weight: 800; text-transform: uppercase;
+            background: linear-gradient(90deg, #fff, #94a3b8);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .header-tag {
+            background: rgba(255, 255, 255, 0.1); color: var(--text-muted);
+            padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-family: 'JetBrains Mono', monospace;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* --- TECH STACK (VERTICAL / EN BAJADA) --- */
+        .tech-stack-vertical {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 50px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .tech-card {
+            background: var(--bg-panel); 
+            border: 1px solid rgba(255,255,255,0.05);
+            padding: 12px 25px; 
+            border-radius: 12px; 
+            width: 280px; /* Ancho fijo para alineación perfecta */
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3); 
+            transition: transform 0.3s;
+            position: relative;
+            display: flex; align-items: center; justify-content: center; gap: 15px;
+        }
+        .tech-card:hover { transform: translateY(-2px); border-color: rgba(255,255,255,0.2); }
+        
+        .tech-icon { font-size: 1.4rem; }
+        .tech-info { text-align: left; }
+        .tech-label { font-weight: 700; font-size: 0.9rem; color: white; display: block; }
+        .tech-sub { font-size: 0.75rem; color: var(--text-muted); }
+
+        .vertical-arrow { color: var(--line-color); font-size: 1rem; }
+
+        /* Estilos específicos de borde */
+        .tc-meta { border-left: 4px solid var(--meta-blue); }
+        .tc-meta .tech-icon { color: var(--meta-blue); }
+        
+        .tc-make { border-left: 4px solid var(--make-purple); }
+        .tc-make .tech-icon { color: var(--make-purple); }
+        
+        .tc-bitrix { border-left: 4px solid var(--bitrix-cyan); }
+        .tc-bitrix .tech-icon { color: var(--bitrix-cyan); }
+
+        /* --- GRID SYSTEM --- */
+        .flow-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; position: relative;
+        }
+
+        /* --- LINEAS CONECTORAS (RAMIFICACIÓN DESDE BITRIX) --- */
+        .connector-lines {
+            position: absolute;
+            top: -30px; /* Sube para conectar con Bitrix */
+            left: 50%; transform: translateX(-50%);
+            width: 68%; height: 30px;
+            border-top: 1px solid var(--line-color);
+            border-left: 1px solid var(--line-color);
+            border-right: 1px solid var(--line-color);
+            z-index: 0;
+            border-top-left-radius: 10px;
+            border-top-right-radius: 10px;
+        }
+        .connector-center {
+            position: absolute; top: -30px; left: 50%; height: 30px;
+            border-left: 1px solid var(--line-color); z-index: 0;
+        }
+        /* Flechita justo antes de entrar a cada caja */
+        .flow-grid::before {
+            content: ''; position: absolute; top: -5px; left: 16.5%; 
+            border: 5px solid transparent; border-top-color: var(--line-color);
+        }
+        .flow-grid::after {
+            content: ''; position: absolute; top: -5px; right: 16.5%; 
+            border: 5px solid transparent; border-top-color: var(--line-color);
+        }
+
+        /* --- ACTION CARDS (Lanes) --- */
+        .node-card {
+            background: var(--bg-panel); border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 12px; padding: 25px; position: relative; z-index: 1;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3); transition: transform 0.3s;
+        }
+        .node-card:hover { transform: translateY(-5px); border-color: rgba(255,255,255,0.1); }
+        
+        .card-header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+        .card-icon {
+            width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white;
+        }
+
+        .lane-ora { border-top: 4px solid var(--ora-purple); }
+        .lane-chat { border-top: 4px solid var(--chat-cyan); }
+        .lane-wazzup { border-top: 4px solid var(--wazzup-pink); }
+
+        /* Chatfuel Inner Logic */
+        .chat-alert-box {
+            background: rgba(6, 182, 212, 0.03); border: 1px dashed var(--chat-cyan);
+            border-radius: 8px; padding: 10px; margin-top: 10px; position: relative;
+        }
+        .notification-label {
+            position: absolute; top: -10px; right: 10px; background: var(--bg-panel); color: var(--chat-cyan);
+            font-size: 0.7rem; font-weight: 700; padding: 0 5px;
+        }
+        .stage-item {
+            display: flex; justify-content: space-between; align-items: center; padding: 8px;
+            border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.85rem; color: var(--text-muted);
+        }
+        .stage-item:last-child { border-bottom: none; }
+        .alert-tag {
+            background: var(--chat-cyan); color: #000; font-size: 0.65rem; font-weight: 800; padding: 2px 6px; border-radius: 4px;
+        }
+
+        /* --- CENTRAL FLOW (Open -> Matricula) --- */
+        .central-flow {
+            grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; margin-top: 40px;
+        }
+        .stage-open {
+            width: 100%; max-width: 800px;
+            background: linear-gradient(180deg, rgba(16, 185, 129, 0.1) 0%, rgba(16, 185, 129, 0) 100%);
+            border: 2px solid var(--open-green); border-radius: 16px; padding: 30px; text-align: center; margin-bottom: 30px;
+        }
+        .open-pill {
+            background: rgba(16, 185, 129, 0.15); color: #fff; border: 1px solid var(--open-green);
+            padding: 8px 16px; border-radius: 20px; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 8px; margin: 5px;
+        }
+        .stage-matricula {
+            width: 100%; max-width: 600px;
+            background: linear-gradient(180deg, rgba(245, 158, 11, 0.1) 0%, rgba(245, 158, 11, 0) 100%);
+            border: 2px solid var(--final-gold); border-radius: 16px; padding: 20px; text-align: center;
+        }
+
+        /* --- CONTINGENCY SECTION --- */
+        .contingency-section {
+            grid-column: 1 / -1; margin-top: 60px;
+            background: repeating-linear-gradient(45deg, #1e293b, #1e293b 10px, #0f172a 10px, #0f172a 20px);
+            border: 2px dashed #475569; border-radius: 16px; padding: 30px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .action-btn {
+            padding: 8px 15px; border-radius: 6px; font-size: 0.8rem; font-weight: 700; display: inline-block; margin: 0 5px;
+        }
+
+        @media (max-width: 900px) {
+            .flow-grid { grid-template-columns: 1fr; margin-top: 30px; }
+            .connector-lines, .connector-center { display: none; }
+            .contingency-section { flex-direction: column; gap: 20px; text-align: center; }
+            .stage-open, .stage-matricula, .tech-card { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="pipeline-container">
+        
+        <div class="header-title">
+            <span class="header-tag">ECOSISTEMA V3.1</span>
+            <h1 style="margin-top:10px;">AUTOMATIZACIÓN COMERCIAL</h1>
+        </div>
+
+        <!-- 1. TECH STACK (SECUENCIA VERTICAL) -->
+        <div class="tech-stack-vertical">
+            
+            <!-- Paso 1: Meta -->
+            <div class="tech-card tc-meta">
+                <div class="tech-icon"><i class="fab fa-facebook-f"></i></div>
+                <div class="tech-info">
+                    <span class="tech-label">META ADS</span>
+                    <span class="tech-sub">Lead Form (Fuente)</span>
+                </div>
+            </div>
+
+            <div class="vertical-arrow"><i class="fas fa-arrow-down"></i></div>
+
+            <!-- Paso 2: Make -->
+            <div class="tech-card tc-make">
+                <div class="tech-icon"><i class="fas fa-bolt"></i></div>
+                <div class="tech-info">
+                    <span class="tech-label">MAKE</span>
+                    <span class="tech-sub">Integración / Payload</span>
+                </div>
+            </div>
+
+            <div class="vertical-arrow"><i class="fas fa-arrow-down"></i></div>
+
+            <!-- Paso 3: Bitrix (Central) -->
+            <div class="tech-card tc-bitrix">
+                <div class="tech-icon"><i class="fas fa-database"></i></div>
+                <div class="tech-info">
+                    <span class="tech-label">BITRIX24</span>
+                    <span class="tech-sub">Creación CRM & Asignación</span>
+                </div>
+            </div>
+            
+            <!-- Pequeña flecha de salida hacia la ramificación -->
+            <div class="vertical-arrow" style="margin-top:5px;"><i class="fas fa-chevron-down"></i></div>
+
+        </div>
+
+        <!-- 2. PROCESAMIENTO PARALELO (GRID) -->
+        <div class="flow-grid">
+            
+            <!-- Líneas conectoras que nacen de Bitrix -->
+            <div class="connector-lines"></div>
+            <div class="connector-center"></div>
+
+            <!-- CARRIL 1: ORA AI -->
+            <div class="node-card lane-ora">
+                <div class="card-header">
+                    <div class="card-icon" style="background: var(--ora-purple);"><i class="fas fa-phone-volume"></i></div>
+                    <h3 style="color:white;">ORA.AI</h3>
+                </div>
+                <p style="color:#d8b4fe; font-size:0.9rem; margin-bottom:15px;">Gestión por Voz</p>
+                <div style="background:rgba(0,0,0,0.3); border-radius:8px; padding:10px;">
+                    <div class="stage-item">
+                        <span style="color:white;">Conesta</span>
+                        <strong style="color:var(--open-green);">→ OPEN</strong>
+                    </div>
+                    <div class="stage-item">
+                        <span>No contesta</span>
+                        <span>→ Incontactado</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CARRIL 2: CHATFUEL -->
+            <div class="node-card lane-chat">
+                <div class="card-header">
+                    <div class="card-icon" style="background: var(--chat-cyan);"><i class="fas fa-comments"></i></div>
+                    <h3 style="color:white;">CHATFUEL</h3>
+                </div>
+                <p style="color:#67e8f9; font-size:0.9rem; margin-bottom:10px;">Gestión por Chat</p>
+                <div style="font-size:0.8rem; color:var(--text-muted); padding:5px 0;">
+                    1. Comunicación No Efectiva
+                </div>
+                
+                <div class="chat-alert-box">
+                    <div class="notification-label"><i class="fas fa-bell"></i> NOTIFICAR ASESORA</div>
+                    <div class="stage-item">
+                        <span style="color:white;">2. Calificados</span>
+                        <span class="alert-tag">ALERTA</span>
+                    </div>
+                    <div class="stage-item">
+                        <span style="color:white;">3. Com. Efectiva</span>
+                        <span class="alert-tag">ALERTA</span>
+                    </div>
+                    <div class="stage-item" style="background:rgba(6,182,212,0.1); border-radius:4px;">
+                        <span style="font-weight:700; color:white;">4. INTERESADOS</span>
+                        <span class="alert-tag" style="background:white; color:black;">→ OPEN</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CARRIL 3: WAZZUP -->
+            <div class="node-card lane-wazzup">
+                <div class="card-header">
+                    <div class="card-icon" style="background: var(--wazzup-pink);"><i class="fab fa-whatsapp"></i></div>
+                    <h3 style="color:white;">WAZZUP</h3>
+                </div>
+                <div style="background:rgba(236,72,153,0.15); color:var(--wazzup-pink); font-size:0.7rem; font-weight:700; display:inline-block; padding:3px 8px; border-radius:4px; margin-bottom:15px;">
+                    PROPUESTA / PARALELO
+                </div>
+                <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:15px;">
+                    Intervención manual humana (Líder Admisión) mientras la IA procesa.
+                </p>
+                <div style="border-left:2px solid var(--wazzup-pink); padding-left:10px;">
+                    <div style="font-size:0.8rem; color:#fff;">Si hay respuesta humana:</div>
+                    <strong style="color:var(--open-green); font-size:1rem;">MOVER A OPEN</strong>
+                </div>
+            </div>
+
+            <!-- 3. FLUJO DE CIERRE -->
+            <div class="central-flow">
+                
+                <div style="color:rgba(255,255,255,0.1); font-size:1.5rem; margin-bottom:20px;"><i class="fas fa-arrow-down"></i></div>
+
+                <!-- ETAPA OPEN -->
+                <div class="stage-open">
+                    <div style="font-size:2rem; font-weight:800; color:var(--open-green); margin-bottom:5px;">
+                        <i class="fas fa-door-open"></i> ETAPA: OPEN
+                    </div>
+                    <p style="color:var(--text-muted);">Gestión activa de Asesora Comercial</p>
+                    <div style="margin-top:20px; border-top:1px dashed rgba(16, 185, 129, 0.3); padding-top:15px;">
+                        <div style="color:white; font-size:0.9rem; margin-bottom:10px;">Continuar con automatizaciones:</div>
+                        <div>
+                            <span class="open-pill"><i class="fas fa-paper-plane"></i> Mail: Postular</span>
+                            <span class="open-pill"><i class="fas fa-user-tie"></i> Contacto Asesor</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="color:var(--final-gold); font-size:1.5rem; margin-bottom:20px;"><i class="fas fa-arrow-down"></i></div>
+
+                <!-- ETAPA MATRICULADOS -->
+                <div class="stage-matricula">
+                    <div style="font-size:1.8rem; color:var(--final-gold); margin-bottom:10px;"><i class="fas fa-graduation-cap"></i></div>
+                    <h2 style="color:white;">ETAPA: MATRICULADOS</h2>
+                    <p style="color:#fcd34d; font-size:0.9rem;">De concretar venta → Migrar a Matriculados</p>
+                </div>
+
+            </div>
+
+            <!-- 4. CONTINGENCIA (FOOTER) -->
+            <div class="contingency-section">
+                <div style="display:flex; align-items:center; gap:15px;">
+                    <div style="background:rgba(255,255,255,0.1); width:50px; height:50px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.5rem; color:#f59e0b;">
+                        <i class="fas fa-history"></i>
+                    </div>
+                    <div>
+                        <h3 style="color:white; margin:0;">PLAN DE RESCATE (72H)</h3>
+                        <p style="color:var(--text-muted); font-size:0.9rem; margin:0;">Para leads "Incontactados"</p>
+                    </div>
+                </div>
+
+                <div style="color:rgba(255,255,255,0.2); font-size:1.5rem;"><i class="fas fa-chevron-right"></i></div>
+
+                <div style="text-align:center;">
+                    <div class="action-btn" style="background:var(--chat-cyan); color:black;"><i class="fas fa-comments"></i> Masivo Chatfuel</div>
+                    <div class="action-btn" style="background:var(--ora-purple); color:white;"><i class="fas fa-phone"></i> Re-llamada ORA</div>
+                </div>
+
+                <div style="color:rgba(255,255,255,0.2); font-size:1.5rem;"><i class="fas fa-chevron-right"></i></div>
+
+                <div style="text-align:right;">
+                    <div style="font-size:0.8rem; color:var(--text-muted);">Si responde:</div>
+                    <strong style="color:var(--open-green); font-size:1.1rem;">MOVER A OPEN</strong>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+</html>
